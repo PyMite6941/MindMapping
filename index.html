@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Thought Board</title>
+<meta name="description" content="A mind map that works like a real cork board: pin up notes and tie them together with string.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23c08a55'/%3E%3Cpath d='M8 9Q16 26 25 20' stroke='%23b3202a' stroke-width='2.5' fill='none'/%3E%3Ccircle cx='8' cy='9' r='5' fill='%23d62f3a'/%3E%3Ccircle cx='25' cy='20' r='5' fill='%232f6fc4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/board.css">
+</head>
+<body>
+
+<main id="stage" aria-label="Cork board">
+  <div id="world">
+    <div id="cards"></div>
+    <svg id="strings" width="1" height="1" aria-hidden="true"></svg>
+    <div id="tags"></div>
+    <div id="pins"></div>
+  </div>
+  <div id="marquee" hidden></div>
+</main>
+
+<div id="light" aria-hidden="true"></div>
+<div class="frame top" aria-hidden="true"></div>
+<div class="frame left" aria-hidden="true"></div>
+<div class="frame right" aria-hidden="true"></div>
+
+<button id="back" data-do="back" title="Back (,)" hidden></button>
+<div id="plate">
+  <input id="title" aria-label="Board name" title="Click to rename (F2)" maxlength="60" spellcheck="false" autocomplete="off">
+  <button data-do="boards" title="All boards (Ctrl+K)" aria-label="All boards">&#9662;</button>
+</div>
+<div id="guest" hidden><span>Shared with you. Changes here are not kept.</span> <button id="guest-keep"></button></div>
+<div id="menu" role="dialog" aria-label="Boards" hidden></div>
+
+<div id="bar" role="toolbar" aria-label="Selected item" hidden></div>
+
+<!-- the wooden ledge: tear a note off a pad, or grab a spool -->
+<footer id="ledge">
+  <div class="group" id="pads" role="group" aria-label="Paper"></div>
+  <div class="group" id="spools" role="radiogroup" aria-label="String colour"></div>
+  <div class="group tools">
+    <button data-do="undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button data-do="redo" title="Redo (Ctrl+Y)">Redo</button>
+    <button data-do="out" aria-label="Zoom out">&minus;</button>
+    <button data-do="fit" id="zoom" title="Fit everything on screen (0)">100%</button>
+    <button data-do="in" aria-label="Zoom in">+</button>
+    <button data-do="save" title="Save this board as a .corkboard file (Ctrl+S)">Save file</button>
+    <button data-do="share" title="Share this board (Ctrl+Shift+S)">Share</button>
+    <button data-do="help" title="How it works, and shortcuts (?)">Help</button>
+  </div>
+  <button id="bin" data-do="bin" title="Drag papers here to throw them away, or select them and click (Delete)"><i></i><span>Bin</span></button>
+</footer>
+
+<div id="toast" role="status" hidden></div>
+
+<dialog id="share" aria-labelledby="share-h">
+  <h2 id="share-h">Share this board</h2>
+  <label id="share-linked"><input type="checkbox" id="share-all" checked> <span id="share-linked-label"></span></label>
+  <ul>
+    <li><div><b>Web page</b><p>One file with everything in it. Anyone can open it in a browser, with nothing to install.</p></div><button data-share="page">Download page</button></li>
+    <li><div><b>Link</b><p id="share-link-note"></p></div><button data-share="link">Copy link</button></li>
+    <li><div><b>Picture</b><p>A PNG of this board, for a chat, a document or printing.</p></div><button data-share="picture">Download picture</button></li>
+    <li><div><b>Board file</b><p>A .corkboard file for someone who has Thought Board and wants to keep working on it.</p></div><button data-share="file">Download file</button></li>
+  </ul>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog id="help" aria-labelledby="help-h">
+  <h2 id="help-h">How the board works</h2>
+  <dl>
+    <dt>Double-click the cork</dt><dd>Pin up a new note</dd>
+    <dt>Drag off a pad</dt><dd>Place paper where you want it</dd>
+    <dt>Drag from a pin</dt><dd>Tie a string. Let go over bare cork to add a note there</dd>
+    <dt>Click a string</dt><dd>Recolour, label or cut it. Drag a round grip to tie that end to another paper</dd>
+    <dt>Drop or paste</dt><dd>Pictures, videos, sound, any file, or a web or YouTube address</dd>
+    <dt>Drag onto the bin</dt><dd>Throw papers away</dd>
+    <dt>Drag onto a board card</dt><dd>Move papers to that board</dd>
+    <dt>Double-click a board card</dt><dd>Go to that board</dd>
+    <dt>Click the brass plate</dt><dd>Rename the board. The arrow lists all your boards</dd>
+    <dt>Shift + drag, Shift + click</dt><dd>Select several</dd>
+  </dl>
+  <h3>Keyboard</h3>
+  <dl class="keys">
+    <dt><kbd>N</kbd> <kbd>I</kbd> <kbd>T</kbd></dt><dd>New note, index card, tape label</dd>
+    <dt><kbd>P</kbd> <kbd>W</kbd> <kbd>B</kbd></dt><dd>Add a photo or file, web link, board card</dd>
+    <dt><kbd>Tab</kbd></dt><dd>New note tied to the selected one</dd>
+    <dt><kbd>Enter</kbd> / <kbd>Esc</kbd></dt><dd>Write on or open the selection / stop</dd>
+    <dt><kbd>L</kbd></dt><dd>Tie the selected papers together</dd>
+    <dt><kbd>1</kbd> to <kbd>6</kbd></dt><dd>Paper or string colour. With <kbd>Shift</kbd>, pin colour</dd>
+    <dt>Arrows</dt><dd>Nudge the selection, or move around</dd>
+    <dt><kbd>Ctrl</kbd> + arrows</dt><dd>Jump to the next paper that way</dd>
+    <dt><kbd>Delete</kbd></dt><dd>Take down the selection</dd>
+    <dt><kbd>Ctrl</kbd> + <kbd>C</kbd> <kbd>X</kbd> <kbd>V</kbd> <kbd>D</kbd></dt><dd>Copy, cut, paste (on any board), duplicate</dd>
+    <dt><kbd>Ctrl</kbd> + <kbd>A</kbd> <kbd>Z</kbd> <kbd>Y</kbd></dt><dd>Select all, undo, redo</dd>
+    <dt><kbd>Ctrl</kbd> + <kbd>M</kbd></dt><dd>Move the selection to another board</dd>
+    <dt><kbd>Ctrl</kbd> + <kbd>K</kbd></dt><dd>All boards</dd>
+    <dt><kbd>[</kbd> <kbd>]</kbd> <kbd>,</kbd></dt><dd>Previous board, next board, back</dd>
+    <dt><kbd>F2</kbd></dt><dd>Rename the board</dd>
+    <dt><kbd>Ctrl</kbd> + <kbd>S</kbd> <kbd>O</kbd></dt><dd>Save or open a board file</dd>
+    <dt><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></dt><dd>Share</dd>
+    <dt><kbd>0</kbd> <kbd>+</kbd> <kbd>-</kbd></dt><dd>Fit everything, zoom</dd>
+    <dt><kbd>?</kbd></dt><dd>This list</dd>
+  </dl>
+  <form method="dialog"><button>Got it</button></form>
+</dialog>
+
+<input type="file" id="pick-photo" multiple hidden>
+<input type="file" id="pick-board" accept=".corkboard,.json" hidden>
+
+<script src="js/textures.js"></script>
+<script src="js/store.js"></script>
+<script src="js/files.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

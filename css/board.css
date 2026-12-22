@@ -279,4 +279,5 @@ kbd { font: 14px Typed, monospace; }
   #help dl { grid-template-columns: 1fr; gap: 0; } #help dd { margin-bottom: 9px; }
 }
 @media (max-width: 1500px) { #ledge { gap: 18px; } .group { gap: 9px; } .stickies { gap: 5px; } #ledge .pad { font-size: 14px; } .tools { gap: 0 !important; } .tools button { padding: 0 7px; } }
+@media (max-width: 1420px) { #ledge { gap: 12px; padding-inline: 14px; } .group { gap: 6px; } .stickies { gap: 4px; } .stickies .pad i { width: 38px; } #ledge .pad { font-size: 13px; } .spool { width: 31px; } #spools { gap: 0; } #ledge .tools button { padding: 0 5px; min-width: 28px; font-size: 16px; } #ledge #zoom { min-width: 46px; } #ledge #bin { right: -4px; width: 56px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

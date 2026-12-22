@@ -1367,16 +1367,17 @@
   };
 
   // ---------- sharing ----------
-  // Where this site is hosted, if anywhere. Share links point here. Left empty,
-  // links use whatever address the page is open at.
-  const HOME = '';
+  // Where this site is hosted. Empty if it isn't.
+  const HOME = 'https://pymite-thought-board.vercel.app/';
+  // A hosted copy links to itself. A copy on disk, or a shared page, has to point at the real site.
+  const linkBase = () => location.protocol === 'file:' || guest === 'page' ? HOME : location.origin + location.pathname;
   async function shareSheet() {
     stopEditing();
     await refreshShelf();
     const sheet = $('share'), linked = withLinked([board.id]).length - 1;
     $('share-linked').hidden = !linked;
     $('share-linked-label').textContent = linked === 1 ? 'Include the 1 board it links to' : `Include the ${linked} boards it links to`;
-    const home = HOME || (location.protocol === 'file:' ? '' : location.origin + location.pathname);
+    const home = linkBase();
     const has = nodes.filter(n => n.media).length;
     $('share-link-note').textContent = !home
       ? 'Links work once Thought Board is on a website. This copy is running from your computer, so send the web page instead.'
@@ -1400,7 +1401,7 @@
     b.disabled = true;
     try {
       if (kind === 'link') {
-        const url = (HOME || location.href.split('#')[0]) + await Files.toHash(boards);
+        const url = linkBase() + await Files.toHash(boards);
         await navigator.clipboard.writeText(url);
         toast(url.length > 8000 ? `Link copied. At ${Math.round(url.length / 1000)},000 characters, some chat apps may cut it short; the web page is safer.` : 'Link copied.');
       } else {

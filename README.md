@@ -2,7 +2,7 @@
 
 A mind map that looks and works like a cork bulletin board: pin up paper, tie it together with string.
 
-Open `index.html` in a browser. There is no server and nothing to install.
+Use it at https://pymite-thought-board.vercel.app, or open `index.html` in a browser. There is no server and nothing to install.
 
 - **Boards:** keep as many as you like. Rename one on the brass plate; the arrow beside the name lists them all.
 - **Paper:** notes, index cards, tape labels, photos, videos, sound, files, web and YouTube links, and cards that open another board.
@@ -23,6 +23,6 @@ Press `?` in the app for every shortcut.
 
 After changing the HTML, CSS or JS, run `node tools/bundle.mjs` so shared web pages get the change too.
 
-Share links need the site to be hosted (any static host will do). To make links from a copy opened off disk, set `HOME` in `js/app.js` to the hosted address.
+Hosted at https://pymite-thought-board.vercel.app as plain static files (`vercel deploy --prod`). If it moves, change `HOME` in `js/app.js`, which is where links made from a copy on disk point.
 
 Fonts are bundled: Patrick Hand (OFL 1.1), Special Elite and Permanent Marker (Apache 2.0).
